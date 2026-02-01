@@ -7,7 +7,7 @@
 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
     <div>
         <div class="card" style="max-width: 100%; margin: 0 0 2rem 0;">
-            <h3>Ask a Question</h3>
+            <h3>Ask a Question (Structured)</h3>
             <form action="{{ url_for('main.ask_question') }}" method="POST">
                 <div class="form-group">
                     <label>Target Company</label>
@@ -18,10 +18,17 @@
                         {% endfor %}
                     </select>
                 </div>
+                <!-- Structured Fields -->
                 <div class="form-group">
-                    <label>Question</label>
-                    <textarea name="body" class="form-control" rows="4" placeholder="What would you like to ask?"
-                        required></textarea>
+                    <label>Context / Current Status</label>
+                    <input type="text" name="context" class="form-control"
+                        placeholder="e.g. Final year CSV student, practicing LeetCode..." required>
+                </div>
+
+                <div class="form-group">
+                    <label>Question Details</label>
+                    <textarea name="body" class="form-control" rows="4"
+                        placeholder="Be specific. What have you tried? What is your goal?" required></textarea>
                 </div>
                 <div class="form-group">
                     <label>Urgency</label>
@@ -42,6 +49,15 @@
                 <span style="color: {{ 'green' if question.status == 'answered' else 'orange' }}">{{
                     question.status|upper }}</span>
             </div>
+
+            {% if question.status == 'open' %}
+            <div
+                style="background: #e0f2fe; padding: 0.5rem; margin: 0.5rem 0; border-radius: 4px; font-weight: bold; color: #0284c7;">
+                You are #{{ question.queue_position }} in the queue
+            </div>
+            {% endif %}
+
+            <p><strong>Context:</strong> {{ question.context }}</p>
             <p>{{ question.body }}</p>
             <small>{{ question.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
 

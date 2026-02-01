@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Company Directory</h2>
+<p style="margin-bottom: 2rem;">Find mentors by company and industry. Get insights into hiring trends.</p>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 2rem; padding: 1rem;">
+    <form method="GET" action="{{ url_for('main.companies') }}" style="display: flex; gap: 1rem; align-items: center;">
+        <div>
+            <label for="industry" style="margin-right: 0.5rem; font-weight: 500;">Filter by Industry:</label>
+            <select name="industry" id="industry" class="form-control"
+                style="display: inline-block; width: auto; padding: 0.5rem;" onchange="this.form.submit()">
+                <option value="">All Industries</option>
+                {% for ind in industries %}
+                <option value="{{ ind }}" {% if request.args.get('industry')==ind %}selected{% endif %}>{{ ind }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% for company in companies %}
+    <div class="card" style="margin: 0; transition: transform 0.2s;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h3 style="color: var(--primary);">{{ company.name }}</h3>
+            <span
+                style="background: #eef2ff; color: var(--primary); padding: 0.25rem 0.5rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600;">{{
+                company.industry }}</span>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: var(--gray);">Active Mentors:</span>
+                <!-- In a real app, this would be dynamic. Using count of alumni for now -->
+                <strong>{{ company.alumni.count() }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: var(--gray);">Hiring Status:</span>
+                <span style="color: var(--secondary); font-weight: 500;">Actively Hiring</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #f3f4f6;">
+            <a href="{{ url_for('main.student_dashboard') }}" class="btn btn-primary"
+                style="width: 100%; text-align: center;">Ask a Mentor</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

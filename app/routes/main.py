@@ -14,6 +14,22 @@ from datetime import datetime
 def index():
     return render_template('index.html')
 
+@main.route('/companies')
+def companies():
+    industry_filter = request.args.get('industry')
+    query = Company.query
+    if industry_filter:
+        query = query.filter_by(industry=industry_filter)
+    
+    companies = query.all()
+    
+    # Get unique industries for filter
+    industries = db.session.query(Company.industry).distinct().all()
+    industries = [i[0] for i in industries]
+    
+    return render_template('main/companies.html', companies=companies, industries=industries)
+
+
 @main.route('/dashboard/student')
 @login_required
 def student_dashboard():
@@ -22,6 +38,21 @@ def student_dashboard():
     
     my_questions = Question.query.filter_by(student_id=current_user.student_profile.id).order_by(Question.timestamp.desc()).all()
     companies = Company.query.all()
+    
+    # Calculate Queue Position for Open Questions
+    for q in my_questions:
+        if q.status == 'open':
+            # Count how many open questions for same company are ahead (older timestamp or high priority)
+            # Simplified FIFO logic:
+            ahead_count = Question.query.filter(
+                Question.company_id == q.company_id,
+                Question.status == 'open',
+                Question.timestamp < q.timestamp
+            ).count()
+            q.queue_position = ahead_count + 1
+        else:
+            q.queue_position = None
+            
     return render_template('main/student_dashboard.html', questions=my_questions, companies=companies)
 
 @main.route('/dashboard/mentor')
@@ -62,6 +93,7 @@ def ask_question():
         
     company_id = request.form.get('company_id')
     body = request.form.get('body')
+    context = request.form.get('context')
     urgency = request.form.get('urgency', 'standard')
     
     if not company_id or not body:
@@ -70,6 +102,7 @@ def ask_question():
         
     question = Question(
         body=body,
+        skills_context=context,
         urgency=urgency,
         student_id=current_user.student_profile.id,
         company_id=company_id,
@@ -99,23 +132,87 @@ def view_question(id):
         if current_user.role != 'alumni':
             abort(403)
             
+        mentor = current_user.alumni_profile
+        
+        # Strict Verification Check
+        if not mentor.is_verified:
+            flash('Your account is pending verification. You cannot answer questions yet.')
+            return redirect(url_for('main.view_question', id=id))
+            
         body = request.form.get('body')
         response = Response(
             body=body,
             question_id=question.id,
-            mentor_id=current_user.alumni_profile.id
+            mentor_id=mentor.id
         )
         db.session.add(response)
         question.status = 'answered'
         
         # Update Trust
-        TrustCalculator.update_trust_score(current_user.alumni_profile, 'helpful_answer')
+        TrustCalculator.update_trust_score(mentor, 'helpful_answer')
         
         db.session.commit()
         flash('Answer submitted!')
         return redirect(url_for('main.mentor_dashboard'))
 
     return render_template('main/view_question.html', question=question)
+
+@main.route('/profile', methods=['GET', 'POST'])
+@login_required
+def edit_profile():
+    if request.method == 'POST':
+        current_user.name = request.form.get('name')
+        
+        if current_user.role == 'student':
+            student = current_user.student_profile
+            student.batch_year = request.form.get('batch_year')
+            student.branch = request.form.get('branch')
+            student.skills = request.form.get('skills')
+            
+        elif current_user.role == 'alumni':
+            alumni = current_user.alumni_profile
+            alumni.bio = request.form.get('bio')
+            alumni.current_company_id = int(request.form.get('company_id'))
+            
+        if 'profile_pic' in request.files:
+            file = request.files['profile_pic']
+            if file and file.filename != '':
+                from werkzeug.utils import secure_filename
+                import os
+                from flask import current_app
+                
+                filename = secure_filename(file.filename)
+                # Ensure unique filename to avoid overwrites (append timestamp)
+                timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+                filename = f"{timestamp}_{filename}"
+                
+                file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+                current_user.profile_pic = filename
+        
+        db.session.commit()
+        flash('Profile updated successfully.')
+        return redirect(url_for('main.edit_profile'))
+    
+    companies = Company.query.all()
+    return render_template('main/profile.html', companies=companies)
+
+@main.route('/knowledge_base')
+def knowledge_base():
+    query = request.args.get('q')
+    results = []
+    
+    if query:
+        # Search in Question Body or Response Body
+        # We only want Answered questions
+        results = Question.query.filter(
+            Question.status == 'answered'
+        ).outerjoin(Response).filter(
+            (Question.body.contains(query)) | 
+            (Response.body.contains(query)) |
+            (Question.skills_context.contains(query))
+        ).all()
+        
+    return render_template('main/knowledge_base.html', results=results)
 
 @main.route('/toggle_availability')
 @login_required

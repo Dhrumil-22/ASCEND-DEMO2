@@ -46,8 +46,41 @@
 
     <div>
         <div class="card" style="max-width: 100%; margin: 0;">
-            <h3>Referral Requests</h3>
-            <p>Pending: {{ mentor.referral_requests.count() }}</p>
+            <h3>Your Impact</h3>
+            <div style="margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <span style="color: var(--text-muted); font-weight: 500;">Trust Score</span>
+                    <span style="font-size: 2rem; font-weight: 800; color: var(--success);">{{ mentor.trust_score
+                        }}</span>
+                </div>
+                <div class="trust-meter-container">
+                    <div class="trust-meter-fill" style="width: {{ mentor.trust_score }}%;"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Keep answering to reach 100!
+                </p>
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+                <h4 style="font-size: 1rem; margin-bottom: 1rem;">Badges</h4>
+                <div style="display: flex; gap: 1rem;">
+                    {% if mentor.is_verified %}
+                    <div title="Verified Mentor" style="font-size: 1.5rem;">✅</div>
+                    {% endif %}
+
+                    {% if mentor.trust_score > 50 %}
+                    <div title="Rising Star" style="font-size: 1.5rem;">🌟</div>
+                    {% endif %}
+
+                    {% if mentor.trust_score >= 90 %}
+                    <div title="Top Mentor" style="font-size: 1.5rem;">🏆</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <h3>Referral Requests</h3>
+                <p>Pending: {{ mentor.referral_requests.count() }}</p>
+            </div>
         </div>
     </div>
 </div>

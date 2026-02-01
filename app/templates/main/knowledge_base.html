@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Knowledge Base</h2>
+<p style="margin-bottom: 2rem;">Search through our archive of answered questions.</p>
+
+<div class="card" style="margin-bottom: 2rem; padding: 2rem;">
+    <form method="GET" action="{{ url_for('main.knowledge_base') }}" style="display: flex; gap: 1rem;">
+        <input type="text" name="q" class="form-control" placeholder="Search for keywords, companies, or topics..."
+            value="{{ request.args.get('q', '') }}" style="flex: 1;">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+<div>
+    {% if results %}
+    <p style="margin-bottom: 1rem; color: var(--gray);">Found {{ results|length }} results.</p>
+    {% for question in results %}
+    <div class="card" style="margin: 1rem 0;">
+        <div style="display: flex; justify-content: space-between;">
+            <h3 style="color: var(--primary); font-size: 1.2rem;">{{ question.body[:100] }}{% if question.body|length >
+                100 %}...{% endif %}</h3>
+            <span
+                style="background: #eef2ff; color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">{{
+                question.company.name }}</span>
+        </div>
+        <p style="margin: 0.5rem 0;"><strong>Context:</strong> {{ question.skills_context or 'N/A' }}</p>
+
+        <div style="margin-top: 1rem; background: #f9f9f9; padding: 1rem; border-left: 4px solid var(--secondary);">
+            <strong>Answer:</strong>
+            {% for response in question.responses %}
+            <p>{{ response.body }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% elif request.args.get('q') %}
+    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+        <p>No results found for "{{ request.args.get('q') }}".</p>
+    </div>
+    {% else %}
+    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+        <p>Try searching for something like "interview tips" or "Google".</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -13,6 +13,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), index=True, unique=True)
     password_hash = db.Column(db.String(128))
     role = db.Column(db.String(20)) # 'student', 'alumni', 'admin'
+    profile_pic = db.Column(db.String(120), default='default.jpg') # New: Profile Picture
     
     # Relationships
     student_profile = db.relationship('Student', backref='user', uselist=False)
@@ -52,6 +53,7 @@ class Alumni(db.Model):
     trust_score = db.Column(db.Integer, default=50)
     is_verified = db.Column(db.Boolean, default=False)
     accepting_questions = db.Column(db.Boolean, default=True)
+    bio = db.Column(db.Text) # New: Mentor Bio
     
     responses = db.relationship('Response', backref='mentor', lazy='dynamic')
     referral_requests = db.relationship('Referral', backref='mentor', lazy='dynamic')
@@ -62,6 +64,7 @@ class Question(db.Model):
     timestamp = db.Column(db.DateTime, index=True, default=datetime.utcnow)
     urgency = db.Column(db.String(20)) # 'standard', 'high'
     status = db.Column(db.String(20), default='open') # 'open', 'answered', 'closed'
+    skills_context = db.Column(db.Text) # New: Structured Context
     
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
     company_id = db.Column(db.Integer, db.ForeignKey('company.id'))
@@ -89,6 +92,7 @@ class Referral(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     status = db.Column(db.String(20), default='pending') # 'pending', 'approved', 'rejected'
     resume_link = db.Column(db.String(256))
+    portfolio_link = db.Column(db.String(256)) # New: Portfolio Link
     timestamp = db.Column(db.DateTime, index=True, default=datetime.utcnow)
     
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'))

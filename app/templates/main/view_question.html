@@ -22,7 +22,17 @@
         {% endfor %}
     </div>
     {% elif current_user.role == 'alumni' %}
-    <hr style="margin: 2rem 0;">
+    <hr style="border-color: var(--glass-border); margin: 2rem 0;">
+
+    {% if not current_user.alumni_profile.is_verified %}
+    <div
+        style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; padding: 1.5rem; border-radius: 0.5rem; text-align: center; backdrop-filter: blur(5px);">
+        <h3 style="color: #fbbf24; margin-bottom: 0.5rem;">🔒 Verification Required</h3>
+        <p>Your account is currently pending verification by an Administrator.</p>
+        <p style="font-size: 0.9rem; opacity: 0.8;">You can browse questions, but you cannot submit answers until
+            verified.</p>
+    </div>
+    {% else %}
     <h3>Your Answer</h3>
     <form method="POST">
         <div class="form-group">
@@ -30,10 +40,11 @@
                 required></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Submit Answer</button>
-        <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--gray);">
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
             Answering this question successfully will increase your Trust Score by 5 points.
         </p>
     </form>
+    {% endif %}
     {% endif %}
 
     <div style="margin-top: 2rem;">

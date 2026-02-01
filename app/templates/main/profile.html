@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <h2 style="margin-bottom: 0;">My Profile</h2>
+    <p style="color: #666; margin-top: 0;">Manage your account settings and preferences.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="profile-grid">
+            <!-- Left Sidebar -->
+            <div class="profile-sidebar">
+                <div class="profile-avatar-wrapper" onclick="document.getElementById('profile_upload').click()">
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_pic) if current_user.profile_pic else '#' }}"
+                        alt="Profile">
+                    <div class="profile-avatar-overlay">Change Photo</div>
+                </div>
+                <!-- Hidden Input -->
+                <input type="file" id="profile_upload" name="profile_pic" style="display: none;" accept="image/*"
+                    onchange="this.form.submit()">
+
+                <h3 style="margin: 0; font-size: 1.2rem;">{{ current_user.name }}</h3>
+                <div class="role-badge">{{ current_user.role }}</div>
+
+                <div style="margin-top: 2rem; text-align: left; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <p style="margin: 5px 0;"><strong>Email:</strong><br><span style="color: #666;">{{
+                            current_user.email }}</span></p>
+                    {% if current_user.role == 'student' %}
+                    <p style="margin: 15px 0 5px;"><strong>Batch:</strong><br><span style="color: #666;">{{
+                            current_user.student_profile.batch_year }}</span></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="profile-main">
+                <div class="section-title">Personal Information</div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ current_user.name }}" required>
+                </div>
+
+                {% if current_user.role == 'student' %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Batch Year</label>
+                        <input type="number" class="form-control" name="batch_year"
+                            value="{{ current_user.student_profile.batch_year or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Branch</label>
+                        <input type="text" class="form-control" name="branch"
+                            value="{{ current_user.student_profile.branch or '' }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Key Skills</label>
+                    <input type="text" class="form-control" name="skills"
+                        value="{{ current_user.student_profile.skills or '' }}"
+                        placeholder="e.g. Python, Design, Marketing">
+                    <small style="color: #666;">Separate skills with commas</small>
+                </div>
+
+                {% elif current_user.role == 'alumni' %}
+                <div class="section-title">Professional Details</div>
+                <div class="form-group">
+                    <label>Current Company</label>
+                    <select class="form-control" name="company_id">
+                        {% for company in companies %}
+                        <option value="{{ company.id }}" {% if
+                            current_user.alumni_profile.current_company_id==company.id %}selected{% endif %}>
+                            {{ company.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bio & Experience</label>
+                    <textarea class="form-control" name="bio" rows="6"
+                        placeholder="Tell students about your journey...">{{ current_user.alumni_profile.bio or '' }}</textarea>
+                </div>
+                {% endif %}
+
+                <div style="margin-top: 30px; text-align: right;">
+                    <button type="submit" class="btn btn-primary" style="padding: 12px 30px;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
