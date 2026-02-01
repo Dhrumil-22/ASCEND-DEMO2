@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem; color: var(--primary);">ASCEND</h1>
+    <p style="font-size: 1.5rem; color: var(--gray); margin-bottom: 2rem;">Alumni-Student Career ENgagement Dashboard
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        {% if current_user.is_authenticated %}
+        {% if current_user.role == 'student' %}
+        <a href="{{ url_for('main.student_dashboard') }}" class="btn btn-primary" style="font-size: 1.25rem;">Go to
+            Dashboard</a>
+        {% elif current_user.role == 'alumni' %}
+        <a href="{{ url_for('main.mentor_dashboard') }}" class="btn btn-primary" style="font-size: 1.25rem;">Go to
+            Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary" style="font-size: 1.25rem;">Go to
+            Dashboard</a>
+        {% endif %}
+        {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="font-size: 1.25rem;">Get Started</a>
+        <a href="{{ url_for('auth.login') }}" class="btn"
+            style="background: #fff; border: 1px solid var(--primary); color: var(--primary); font-size: 1.25rem;">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 4rem;">
+    <div class="card">
+        <h3>For Students</h3>
+        <p>Get direct guidance from alumni at top companies. Ask questions, request referrals, and boost your career.
+        </p>
+    </div>
+    <div class="card">
+        <h3>For Alumni</h3>
+        <p>Give back to your alma mater. Build your personal brand, earn trust scores, and find top talent.</p>
+    </div>
+    <div class="card">
+        <h3>Trust & Quality</h3>
+        <p>Our intelligent system ensures you get high-quality answers and connections based on verified profiles.</p>
+    </div>
+</div>
+{% endblock %}

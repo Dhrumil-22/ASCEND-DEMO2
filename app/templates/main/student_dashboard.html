@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Student Dashboard</h2>
+<p>Welcome, {{ current_user.name }}</p>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+    <div>
+        <div class="card" style="max-width: 100%; margin: 0 0 2rem 0;">
+            <h3>Ask a Question</h3>
+            <form action="{{ url_for('main.ask_question') }}" method="POST">
+                <div class="form-group">
+                    <label>Target Company</label>
+                    <select name="company_id" class="form-control" required>
+                        <option value="">Select Company</option>
+                        {% for company in companies %}
+                        <option value="{{ company.id }}">{{ company.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question</label>
+                    <textarea name="body" class="form-control" rows="4" placeholder="What would you like to ask?"
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Urgency</label>
+                    <select name="urgency" class="form-control">
+                        <option value="standard">Standard</option>
+                        <option value="high">High (Urgent)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Question</button>
+            </form>
+        </div>
+
+        <h3>My Questions</h3>
+        {% for question in questions %}
+        <div class="card" style="max-width: 100%; margin: 1rem 0;">
+            <div style="display: flex; justify-content: space-between;">
+                <strong>{{ question.company.name }}</strong>
+                <span style="color: {{ 'green' if question.status == 'answered' else 'orange' }}">{{
+                    question.status|upper }}</span>
+            </div>
+            <p>{{ question.body }}</p>
+            <small>{{ question.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+
+            {% if question.status == 'answered' %}
+            <div style="margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem;">
+                <h4>Answer:</h4>
+                {% for response in question.responses %}
+                <p>{{ response.body }}</p>
+                <small>By: {{ response.mentor.user.name }}</small>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No questions asked yet.</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        <div class="card" style="max-width: 100%; margin: 0;">
+            <h3>Quick Actions</h3>
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 0.5rem;"><a href="#">Browse Alumni</a></li>
+                <li style="margin-bottom: 0.5rem;"><a href="#">Request Referral</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

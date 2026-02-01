@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between;">
+        <h2>Subject: Question about {{ question.company.name }}</h2>
+        <span
+            style="background: {{ 'red' if question.urgency == 'high' else 'blue' }}; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; height: fit-content;">{{
+            question.urgency|upper }}</span>
+    </div>
+    <p><strong>Asked by:</strong> {{ question.student.user.name }}</p>
+    <p><strong>Date:</strong> {{ question.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+    <hr style="margin: 1rem 0;">
+    <p style="font-size: 1.1rem;">{{ question.body }}</p>
+
+    {% if question.status == 'answered' %}
+    <div style="margin-top: 2rem; background: #f9f9f9; padding: 1rem; border-left: 4px solid var(--secondary);">
+        <h3>Answer</h3>
+        {% for response in question.responses %}
+        <p>{{ response.body }}</p>
+        <small>By: {{ response.mentor.user.name }} on {{ response.timestamp.strftime('%Y-%m-%d') }}</small>
+        {% endfor %}
+    </div>
+    {% elif current_user.role == 'alumni' %}
+    <hr style="margin: 2rem 0;">
+    <h3>Your Answer</h3>
+    <form method="POST">
+        <div class="form-group">
+            <textarea name="body" class="form-control" rows="6" placeholder="Write your guidance here..."
+                required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Answer</button>
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--gray);">
+            Answering this question successfully will increase your Trust Score by 5 points.
+        </p>
+    </form>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('main.mentor_dashboard' if current_user.role == 'alumni' else 'main.student_dashboard') }}"
+            class="btn" style="background: #ddd;">&larr; Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

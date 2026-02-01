@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+    <div class="card" style="text-align: center; margin: 0;">
+        <h3>Total Users</h3>
+        <p style="font-size: 2rem; font-weight: bold;">{{ stats.users }}</p>
+    </div>
+    <div class="card" style="text-align: center; margin: 0;">
+        <h3>Total Questions</h3>
+        <p style="font-size: 2rem; font-weight: bold;">{{ stats.questions }}</p>
+    </div>
+    <div class="card" style="text-align: center; margin: 0;">
+        <h3>Total Responses</h3>
+        <p style="font-size: 2rem; font-weight: bold;">{{ stats.responses }}</p>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h3>Pending Verifications</h3>
+    {% if pending_alumni %}
+    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+        <thead>
+            <tr style="background: #eee;">
+                <th style="padding: 1rem; text-align: left;">Name</th>
+                <th style="padding: 1rem; text-align: left;">Email</th>
+                <th style="padding: 1rem; text-align: left;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alumni in pending_alumni %}
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 1rem;">{{ alumni.user.name }}</td>
+                <td style="padding: 1rem;">{{ alumni.user.email }}</td>
+                <td style="padding: 1rem;">
+                    <a href="{{ url_for('admin.verify_alumni', id=alumni.id) }}" class="btn btn-primary"
+                        style="font-size: 0.8rem;">Verify</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No pending verifications.</p>
+    {% endif %}
+</div>
+{% endblock %}

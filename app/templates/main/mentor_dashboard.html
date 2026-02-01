@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h2>Mentor Dashboard</h2>
+        <p>Welcome, {{ current_user.name }}</p>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">Trust Score: {{ mentor.trust_score }}
+        </div>
+        <a href="{{ url_for('main.toggle_availability') }}" class="btn"
+            style="background: {{ 'var(--secondary)' if mentor.accepting_questions else 'var(--gray)' }}; color: white;">
+            {{ 'Online' if mentor.accepting_questions else 'Offline' }}
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+    <div>
+        <h3>Incoming Questions</h3>
+        {% for question in questions %}
+        <div class="card" style="max-width: 100%; margin: 1rem 0;">
+            <span
+                style="background: {{ 'red' if question.urgency == 'high' else 'blue' }}; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">{{
+                question.urgency|upper }}</span>
+            <p style="margin-top: 0.5rem;"><strong>{{ question.student.user.name }} asks:</strong></p>
+            <p>{{ question.body }}</p>
+            <div style="margin-top: 1rem;">
+                <a href="{{ url_for('main.view_question', id=question.id) }}" class="btn btn-primary">Answer</a>
+            </div>
+        </div>
+        {% else %}
+        <p>No unanswered questions for your company.</p>
+        {% endfor %}
+
+        <h3 style="margin-top: 2rem;">My Responses</h3>
+        {% for response in responses %}
+        <div class="card" style="max-width: 100%; margin: 1rem 0;">
+            <p><strong>Re: {{ response.question.body }}</strong></p>
+            <p>{{ response.body }}</p>
+            <small>{{ response.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <div class="card" style="max-width: 100%; margin: 0;">
+            <h3>Referral Requests</h3>
+            <p>Pending: {{ mentor.referral_requests.count() }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
